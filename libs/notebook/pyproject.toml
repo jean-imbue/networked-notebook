@@ -1,0 +1,21 @@
+[project]
+name = "notebook"
+version = "0.1.0"
+description = "Roam-style networked notebook: outliner notes with wiki-links, block references, daily notes, backlinks, and a graph, plus content pulled in from Slack, Google Docs, and Notion"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "flask>=3.0",
+    "flask-sock>=0.7",
+    "werkzeug>=3.0",
+]
+
+[project.scripts]
+notebook = "notebook.runner:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/notebook"]

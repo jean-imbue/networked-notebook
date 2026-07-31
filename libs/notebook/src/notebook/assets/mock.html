@@ -1,0 +1,498 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Notebook</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;450;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #faf9f6;
+    --surface: #ffffff;
+    --side-bg: #191b21;
+    --side-fg: #e8e6e0;
+    --side-muted: #888d99;
+    --side-hover: #24272f;
+    --ink: #20242b;
+    --ink-soft: #454c57;
+    --muted: #767d89;
+    --faint: #a7adb7;
+    --hairline: #edece7;
+    --hairline-strong: #e0dfd8;
+    --accent: #6b5cff;
+    --accent-ink: #4b3fce;
+    --accent-soft: #efeeff;
+    --accent-line: #d9d6ff;
+    --person: #0ea5a3;
+    --person-soft: #e3f6f5;
+    --book: #d98a2b;
+    --book-soft: #fbf0e0;
+    --slack: #6b2d74;
+    --slack-soft: #f4ecf5;
+    --docs: #1a73e8;
+    --docs-soft: #e8f0fe;
+    --sans: "Inter", -apple-system, system-ui, sans-serif;
+    --serif: "Fraunces", Georgia, serif;
+    --mono: "JetBrains Mono", ui-monospace, monospace;
+    --shadow-sm: 0 1px 2px rgba(20,24,31,.05);
+    --shadow: 0 2px 6px rgba(20,24,31,.06), 0 12px 32px rgba(20,24,31,.06);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { font-family: var(--sans); background: var(--bg); color: var(--ink); font-size: 15px; line-height: 1.55; -webkit-font-smoothing: antialiased; }
+  ::selection { background: var(--accent-soft); }
+  .app { display: grid; grid-template-columns: 268px 1fr; height: 100vh; }
+
+  /* Sidebar */
+  .sidebar { background: var(--side-bg); color: var(--side-fg); display: flex; flex-direction: column; min-height: 0; }
+  .brand { display: flex; align-items: center; gap: 11px; padding: 20px 20px 16px; }
+  .brand .name { font-family: var(--serif); font-weight: 600; font-size: 19px; letter-spacing: -.01em; }
+  .search { margin: 0 14px 12px; position: relative; }
+  .search input { width: 100%; padding: 9px 12px 9px 34px; border: 1px solid #30333c; border-radius: 10px; background: #22252d; color: var(--side-fg); font-family: var(--sans); font-size: 13px; }
+  .search input::placeholder { color: var(--side-muted); }
+  .search input:focus { outline: none; border-color: var(--accent); background: #262932; }
+  .search svg { position: absolute; left: 11px; top: 10px; color: var(--side-muted); }
+  .nav { overflow-y: auto; padding: 2px 10px 24px; flex: 1; min-height: 0; }
+  .nav::-webkit-scrollbar { width: 8px; } .nav::-webkit-scrollbar-thumb { background: #30333c; border-radius: 8px; }
+  .sec { display: flex; align-items: center; justify-content: space-between; padding: 15px 10px 7px; }
+  .sec-label { font-family: var(--mono); font-size: 10px; letter-spacing: .16em; text-transform: uppercase; color: var(--side-muted); font-weight: 500; }
+  .sec .alllink { font-size: 11px; color: var(--side-muted); cursor: pointer; } .sec .alllink:hover { color: var(--side-fg); }
+  .nrow { display: flex; align-items: center; gap: 9px; padding: 6px 10px; border-radius: 8px; cursor: pointer; font-size: 13.5px; color: #c9ccd3; user-select: none; }
+  .nrow:hover { background: var(--side-hover); color: #fff; }
+  .nrow.active { background: rgba(107,92,255,.20); color: #cfc9ff; }
+  .nrow .count { margin-left: auto; font-family: var(--mono); font-size: 11px; color: var(--side-muted); }
+  .nrow .dot { width: 8px; height: 8px; border-radius: 3px; flex: none; }
+  .nrow .gl { color: var(--side-muted); flex: none; display: flex; }
+
+  /* Main */
+  .main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+  .topbar { display: flex; align-items: center; gap: 10px; padding: 12px 24px; border-bottom: 1px solid var(--hairline); background: var(--surface); }
+  .crumb { font-family: var(--mono); font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 7px; }
+  .crumb b { color: var(--ink-soft); font-weight: 500; }
+  .topbar .spacer { flex: 1; }
+  .seg { display: flex; background: #f1f0ec; border-radius: 9px; padding: 3px; gap: 2px; }
+  .seg button { border: 0; background: transparent; font-family: var(--sans); font-size: 12.5px; color: var(--muted); padding: 5px 13px; cursor: pointer; display: flex; align-items: center; gap: 6px; border-radius: 7px; }
+  .seg button.active { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-sm); font-weight: 500; }
+  .new-btn { border: 0; background: var(--accent); color: #fff; font-family: var(--sans); font-size: 12.5px; font-weight: 500; padding: 7px 13px; border-radius: 9px; cursor: pointer; display: flex; align-items: center; gap: 6px; }
+  .new-btn:hover { background: var(--accent-ink); }
+
+  .scroll { overflow-y: auto; flex: 1; min-height: 0; }
+  .page { max-width: 760px; margin: 0 auto; padding: 44px 44px 120px; }
+  .page-eyebrow { font-family: var(--mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; display: flex; align-items: center; gap: 9px; }
+  .page-title { font-family: var(--serif); font-weight: 500; font-size: 38px; line-height: 1.1; letter-spacing: -.02em; margin: 0 0 6px; }
+  .page-sub { color: var(--muted); font-size: 13.5px; margin-bottom: 24px; }
+
+  /* Outliner */
+  .outline { margin-top: 8px; }
+  .block { position: relative; }
+  .block-row { display: flex; align-items: flex-start; gap: 8px; padding: 1px 0; border-radius: 6px; }
+  .block-row:hover { background: #fafbf9; }
+  .bullet { width: 16px; flex: none; display: flex; justify-content: center; padding-top: 9px; }
+  .bullet .b { width: 5px; height: 5px; border-radius: 50%; background: var(--faint); }
+  .block.has-children > .block-row .bullet .b { box-shadow: 0 0 0 4px #efeee9; }
+  .block-content { flex: 1; padding: 4px 2px; min-width: 0; }
+  .children { margin-left: 24px; border-left: 1px solid var(--hairline); padding-left: 6px; }
+
+  /* inline markup */
+  .wl { color: var(--accent-ink); cursor: pointer; text-decoration: none; border-bottom: 1px solid var(--accent-line); }
+  .wl:hover { background: var(--accent-soft); }
+  .ref { background: #f6f5f1; border-left: 2px solid var(--accent); border-radius: 4px; padding: 1px 7px; color: var(--ink-soft); cursor: pointer; }
+  .ref .ref-src { font-family: var(--mono); font-size: 10px; color: var(--accent-ink); }
+  .todo { display: inline-flex; align-items: baseline; gap: 8px; }
+  .todo input { accent-color: var(--accent); position: relative; top: 2px; }
+  .done { color: var(--muted); text-decoration: line-through; }
+  .src-chip { display: inline-flex; align-items: center; gap: 5px; font-family: var(--mono); font-size: 10px; letter-spacing: .04em; padding: 2px 8px; border-radius: 6px; font-weight: 500; }
+  .src-chip .sd { width: 6px; height: 6px; border-radius: 2px; }
+  .chip-slack { background: var(--slack-soft); color: var(--slack); } .chip-slack .sd { background: var(--slack); }
+  .chip-docs { background: var(--docs-soft); color: var(--docs); } .chip-docs .sd { background: var(--docs); }
+
+  /* pulled card */
+  .pulled { border: 1px solid var(--hairline-strong); border-radius: 10px; background: var(--surface); padding: 12px 14px; margin: 4px 0; box-shadow: var(--shadow-sm); }
+  .pulled .head { display: flex; align-items: center; gap: 10px; margin-bottom: 7px; }
+  .pulled .head .who { font-weight: 600; font-size: 13.5px; }
+  .pulled .head .when { font-family: var(--mono); font-size: 11px; color: var(--faint); }
+  .pulled .head .open { margin-left: auto; font-size: 12px; color: var(--muted); text-decoration: none; display: inline-flex; gap: 5px; align-items: center; }
+  .pulled .head .open:hover { color: var(--accent-ink); }
+  .pulled .body { font-size: 14px; color: var(--ink-soft); }
+  .pulled .raw-toggle { font-family: var(--mono); font-size: 10px; color: var(--faint); cursor: pointer; margin-top: 8px; display: inline-block; letter-spacing: .04em; }
+  .pulled .raw-toggle:hover { color: var(--muted); }
+  .pulled .raw { display: none; margin-top: 8px; border-top: 1px dashed var(--hairline-strong); padding-top: 8px; }
+  .pulled .raw.show { display: block; }
+  .pulled .raw pre { font-family: var(--mono); font-size: 11px; color: var(--ink-soft); white-space: pre-wrap; margin: 0; }
+
+  /* Linked references */
+  .refs { max-width: 760px; margin: 30px auto 0; padding: 0 44px; }
+  .refs-head { display: flex; align-items: center; gap: 10px; border-top: 1px solid var(--hairline); padding-top: 22px; margin-bottom: 4px; }
+  .refs-head h3 { font-family: var(--sans); font-weight: 600; font-size: 15px; margin: 0; }
+  .refs-head .n { font-family: var(--mono); font-size: 11.5px; color: #fff; background: var(--ink); border-radius: 20px; padding: 1px 8px; }
+  .ref-group { margin-top: 18px; }
+  .ref-group .from { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 13px; }
+  .ref-group .from .wl { font-weight: 600; }
+  .ref-ctx { border-left: 2px solid var(--hairline-strong); padding: 3px 0 3px 12px; margin-left: 3px; color: var(--ink-soft); font-size: 13.5px; }
+  .ref-ctx:hover { border-color: var(--accent); }
+  .unlinked-note { font-size: 12.5px; color: var(--muted); margin-top: 6px; }
+
+  /* Graph */
+  .graph-wrap { position: relative; height: 100%; background:
+     radial-gradient(circle at 30% 20%, #fbfbf9, var(--bg)); }
+  .graph-wrap svg { width: 100%; height: 100%; display: block; cursor: grab; }
+  .g-edge { stroke: #d7d5cd; stroke-width: 1; transition: stroke .12s, stroke-opacity .12s; }
+  .g-node circle { cursor: pointer; transition: r .12s, fill-opacity .12s; }
+  .g-node text { font-family: var(--sans); font-size: 10.5px; fill: var(--ink-soft); pointer-events: none; transition: fill-opacity .12s; }
+  .graph-wrap.dim .g-edge { stroke-opacity: .25; }
+  .graph-wrap.dim .g-node { opacity: .28; }
+  .graph-wrap.dim .g-node.hot { opacity: 1; }
+  .graph-wrap.dim .g-edge.hot { stroke: var(--accent); stroke-opacity: .9; stroke-width: 1.6; }
+  .g-legend { position: absolute; top: 18px; right: 22px; background: rgba(255,255,255,.92); backdrop-filter: blur(6px); border: 1px solid var(--hairline); border-radius: 12px; padding: 13px 15px; box-shadow: var(--shadow); font-size: 12px; }
+  .g-legend .row { display: flex; align-items: center; gap: 9px; margin: 5px 0; color: var(--ink-soft); }
+  .g-legend .row .sw { width: 10px; height: 10px; border-radius: 3px; }
+  .g-legend h4 { font-family: var(--mono); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--faint); margin: 0 0 9px; font-weight: 500; }
+  .g-hint { position: absolute; bottom: 16px; left: 24px; font-family: var(--mono); font-size: 11px; color: var(--faint); }
+
+  .hidden { display: none !important; }
+  #tip { position: fixed; z-index: 50; max-width: 320px; background: var(--ink); color: #fff; font-size: 12.5px; line-height: 1.45; padding: 9px 11px; border-radius: 9px; box-shadow: var(--shadow); pointer-events: none; opacity: 0; transition: opacity .12s; }
+  #tip .tip-src { font-family: var(--mono); font-size: 10px; color: #b9b2ff; display: block; margin-bottom: 3px; }
+  .mock-banner { font-family: var(--mono); font-size: 10.5px; letter-spacing: .04em; color: var(--muted); background: var(--surface); border-bottom: 1px solid var(--hairline); padding: 5px 20px; text-align: center; }
+</style>
+</head>
+<body>
+<div class="mock-banner">PREVIEW MOCK &middot; sample content &middot; graph and links are clickable</div>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+        <circle cx="6" cy="7" r="3" fill="#6b5cff"/><circle cx="18" cy="9" r="2.4" fill="#0ea5a3"/>
+        <circle cx="9" cy="18" r="2.4" fill="#d98a2b"/><path d="M6 7 L18 9 M6 7 L9 18 M9 18 L18 9" stroke="#3a3d47" stroke-width="1.1"/>
+      </svg>
+      <span class="name">Notebook</span>
+    </div>
+    <div class="search">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg>
+      <input id="sideSearch" placeholder="Search pages&hellip;" oninput="filterSide(this.value)" />
+    </div>
+    <nav class="nav">
+      <div class="sec"><span class="sec-label">Pages</span><span class="alllink" onclick="setView('graph')">Open graph</span></div>
+      <div id="sidePages"></div>
+      <div class="sec"><span class="sec-label">Sources</span></div>
+      <div id="sideSources"></div>
+    </nav>
+  </aside>
+
+  <section class="main">
+    <div class="topbar">
+      <div class="crumb" id="crumb"></div>
+      <div class="spacer"></div>
+      <div class="seg">
+        <button id="tab-page" class="active" onclick="setView('page')">Page</button>
+        <button id="tab-graph" onclick="setView('graph')">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5" cy="6" r="2"/><circle cx="19" cy="9" r="2"/><circle cx="8" cy="18" r="2"/><path d="M6.7 7 17 9M6 8l1.5 8"/></svg>
+          Graph
+        </button>
+      </div>
+      <button class="new-btn"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg>New page</button>
+    </div>
+
+    <div class="scroll" id="pageView">
+      <div class="page" id="pageBody"></div>
+      <div class="refs" id="refsBody"></div>
+    </div>
+
+    <div class="scroll hidden" id="graphView">
+      <div class="graph-wrap" id="graphWrap">
+        <svg id="graphSvg" preserveAspectRatio="xMidYMid meet"></svg>
+        <div class="g-legend">
+          <h4>Graph</h4>
+          <div class="row"><span class="sw" style="background:#6b5cff"></span> Concept / note</div>
+          <div class="row"><span class="sw" style="background:#0ea5a3"></span> Person</div>
+          <div class="row"><span class="sw" style="background:#d98a2b"></span> Book</div>
+          <div class="row"><span class="sw" style="background:#6b2d74"></span> Slack</div>
+          <div class="row"><span class="sw" style="background:#1a73e8"></span> Google Docs</div>
+        </div>
+        <div class="g-hint">Hover to highlight connections &middot; click a node to open its page</div>
+      </div>
+    </div>
+  </section>
+</div>
+<div id="tip"></div>
+
+<script>
+const COLORS = {concept:"#6b5cff", person:"#0ea5a3", book:"#d98a2b", slack:"#6b2d74", docs:"#1a73e8"};
+const TYPE_LABEL = {concept:"CONCEPT", person:"PERSON", book:"BOOK", slack:"SLACK", docs:"GOOGLE DOCS"};
+
+// ---- Nodes: the notebook graph (Roam-flavored) ----
+const NODES = [
+  {id:"networked-thought", label:"Networked thought", type:"concept"},
+  {id:"zettelkasten", label:"Zettelkasten", type:"concept"},
+  {id:"second-brain", label:"Second brain", type:"concept"},
+  {id:"atomic-notes", label:"Atomic notes", type:"concept"},
+  {id:"evergreen-notes", label:"Evergreen notes", type:"concept"},
+  {id:"spaced-repetition", label:"Spaced repetition", type:"concept"},
+  {id:"progressive-summarization", label:"Progressive summarization", type:"concept"},
+  {id:"interstitial-journaling", label:"Interstitial journaling", type:"concept"},
+  {id:"mental-models", label:"Mental models", type:"concept"},
+  {id:"first-principles", label:"First principles", type:"concept"},
+  {id:"systems-thinking", label:"Systems thinking", type:"concept"},
+  {id:"emergence", label:"Emergence", type:"concept"},
+  {id:"antifragility", label:"Antifragility", type:"concept"},
+  {id:"compounding", label:"Compounding", type:"concept"},
+  {id:"deep-work", label:"Deep work", type:"concept"},
+  {id:"flow", label:"Flow", type:"concept"},
+  {id:"serendipity", label:"Serendipity", type:"concept"},
+  {id:"feynman-technique", label:"Feynman technique", type:"concept"},
+  {id:"knowledge-graph", label:"Knowledge graph", type:"concept"},
+  {id:"note-taking", label:"Note-taking", type:"concept"},
+  {id:"luhmann", label:"Niklas Luhmann", type:"person"},
+  {id:"andy-matuschak", label:"Andy Matuschak", type:"person"},
+  {id:"tiago-forte", label:"Tiago Forte", type:"person"},
+  {id:"taleb", label:"Nassim Taleb", type:"person"},
+  {id:"naval", label:"Naval Ravikant", type:"person"},
+  {id:"cal-newport", label:"Cal Newport", type:"person"},
+  {id:"book-antifragile", label:"Antifragile", type:"book"},
+  {id:"book-smart-notes", label:"How to Take Smart Notes", type:"book"},
+  {id:"book-deep-work", label:"Deep Work", type:"book"},
+  {id:"book-infinity", label:"The Beginning of Infinity", type:"book"},
+  {id:"book-thinking", label:"Thinking, Fast and Slow", type:"book"},
+  {id:"slack-research", label:"#research", type:"slack"},
+  {id:"slack-book-club", label:"#book-club", type:"slack"},
+  {id:"doc-reading-list", label:"Reading list", type:"docs"},
+  {id:"doc-research-notes", label:"Research notes", type:"docs"},
+];
+
+// ---- Edges (also drive backlinks). Optional context shown in linked refs. ----
+const EDGES = [
+  ["networked-thought","zettelkasten","The core promise: links turn notes into a network you can think in."],
+  ["networked-thought","knowledge-graph"],
+  ["networked-thought","second-brain"],
+  ["networked-thought","emergence","Ideas you didn't plan surface from the links between notes."],
+  ["networked-thought","serendipity"],
+  ["zettelkasten","atomic-notes","One idea per note is what makes them recombinable."],
+  ["zettelkasten","evergreen-notes"],
+  ["zettelkasten","luhmann","Luhmann's slip-box produced 90,000 notes and 70 books."],
+  ["zettelkasten","book-smart-notes"],
+  ["zettelkasten","note-taking"],
+  ["atomic-notes","evergreen-notes"],
+  ["atomic-notes","andy-matuschak","\"Evergreen notes should be atomic.\""],
+  ["evergreen-notes","andy-matuschak"],
+  ["evergreen-notes","spaced-repetition"],
+  ["second-brain","tiago-forte","P.A.R.A. and the CODE method."],
+  ["second-brain","progressive-summarization","Forte's technique for layering highlights."],
+  ["second-brain","note-taking"],
+  ["progressive-summarization","tiago-forte"],
+  ["spaced-repetition","andy-matuschak","\"Why books don't work.\""],
+  ["spaced-repetition","feynman-technique"],
+  ["mental-models","first-principles"],
+  ["mental-models","naval"],
+  ["mental-models","systems-thinking"],
+  ["first-principles","systems-thinking"],
+  ["systems-thinking","emergence"],
+  ["emergence","book-infinity"],
+  ["antifragility","taleb","Things that gain from disorder."],
+  ["antifragility","book-antifragile"],
+  ["antifragility","systems-thinking"],
+  ["compounding","naval","\"Play long-term games with long-term people.\""],
+  ["compounding","antifragility"],
+  ["deep-work","cal-newport"],
+  ["deep-work","book-deep-work"],
+  ["deep-work","flow"],
+  ["flow","deep-work"],
+  ["feynman-technique","first-principles"],
+  ["knowledge-graph","networked-thought"],
+  ["note-taking","spaced-repetition"],
+  ["book-thinking","mental-models","System 1 / System 2 as a model of the mind."],
+  ["book-thinking","first-principles"],
+  ["naval","compounding"],
+  ["taleb","first-principles"],
+  // pulled-in sources connect to the concepts they mention
+  ["slack-research","networked-thought","Shared a thread on how the team wants to use linked notes."],
+  ["slack-research","knowledge-graph"],
+  ["slack-book-club","antifragility","This month's pick sparked a debate on optionality."],
+  ["slack-book-club","book-antifragile"],
+  ["slack-book-club","taleb"],
+  ["doc-reading-list","book-smart-notes"],
+  ["doc-reading-list","book-deep-work"],
+  ["doc-reading-list","book-infinity"],
+  ["doc-research-notes","zettelkasten","Meeting notes reference the slip-box workflow."],
+  ["doc-research-notes","progressive-summarization"],
+  ["doc-research-notes","networked-thought"],
+];
+
+const byId = Object.fromEntries(NODES.map(n=>[n.id,n]));
+
+// adjacency + backlink context
+const NEIGH = {}; NODES.forEach(n=>NEIGH[n.id]=[]);
+const EDGECTX = {};
+EDGES.forEach(([a,b,ctx])=>{
+  NEIGH[a].push(b); NEIGH[b].push(a);
+  EDGECTX[a+"|"+b]=ctx; EDGECTX[b+"|"+a]=ctx;
+});
+const DEG = {}; NODES.forEach(n=>DEG[n.id]=NEIGH[n.id].length);
+
+// ---- Hand-authored page bodies (outliner). Others get a generic body. ----
+const BODIES = {
+  "networked-thought": {sub:"The idea that a notebook should be a graph, not a stack of pages.", blocks:[
+    {t:"The point isn't to store everything &mdash; it's that every note is a node other notes can point at.", kids:[
+      {t:"Backlinks turn a pile of notes into a [[knowledge-graph]] you can think in."},
+      {t:"See [[zettelkasten]] for where the idea comes from, and [[second-brain]] for the modern packaging."},
+    ]},
+    {t:"When you pull [[slack-research]] and your Google Docs into the same graph, they stop being separate silos.", kids:[
+      {pulled:{source:"slack", who:"Priya N.", channel:"#research", when:"Tue 9:40 AM",
+        body:'Can we keep the linked-notes experiment going? Being able to jump from a message straight into the concept page is the thing that finally made me use it.',
+        raw:'{"channel":"C0RES","user":"U0PRI","text":"keep the linked-notes experiment going"}', openLabel:"Open in Slack"}},
+    ]},
+    {t:"Related: [[emergence]], [[serendipity]]"},
+  ]},
+  "zettelkasten": {sub:"Luhmann's slip-box method: atomic, linked, permanent notes.", blocks:[
+    {t:"Three note types: fleeting, literature, and permanent.", kids:[
+      {t:"Permanent notes are [[atomic-notes]] &mdash; one idea each, written to stand alone."},
+      {t:"Every note links to at least one other, forming a web (see [[networked-thought]])."},
+    ]},
+    {t:"[[luhmann]] wrote 90,000 notes this way. Source: [[book-smart-notes]].", kids:[
+      {pulled:{source:"docs", who:"Research notes", channel:"Google Docs", when:"edited Mon",
+        body:'<b>Slip-box workflow.</b> Capture fleeting notes anywhere; process into permanent notes daily; link each into the existing web; let structure emerge (see [[progressive-summarization]]).',
+        raw:'# Research notes\n## Slip-box workflow\n- capture fleeting\n- process daily -> permanent\n- link into web\n- let structure emerge', openLabel:"Open in Google Docs"}},
+    ]},
+  ]},
+  "antifragility": {sub:"Things that gain from disorder. From [[taleb]].", blocks:[
+    {t:"Fragile breaks under stress; robust resists it; antifragile gets stronger from it.", kids:[
+      {t:"Optionality: many small bets with capped downside and open-ended upside."},
+      {t:"Connects to [[compounding]] and [[systems-thinking]]."},
+    ]},
+    {t:"Book club discussed this &mdash; pulled from Slack:", kids:[
+      {pulled:{source:"slack", who:"Marcus L.", channel:"#book-club", when:"last Thu",
+        body:'The barbell strategy is just [[antifragility]] applied to a portfolio &mdash; very safe + very risky, nothing in the middle.',
+        raw:'{"channel":"C0BOOK","user":"U0MAR","text":"barbell = antifragility applied to a portfolio"}', openLabel:"Open in Slack"}},
+    ]},
+  ]},
+};
+
+function slug(s){ return s.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,""); }
+function renderInline(text){
+  text = text.replace(/\[\[([a-z0-9\-]+)\]\]/gi,(m,id)=>{
+    const n=byId[id]; return `<span class="wl" onclick="go('${id}')">${n?n.label:id}</span>`;
+  });
+  return text;
+}
+function renderBlock(b){
+  if (b.pulled){
+    const p=b.pulled; const rawId="raw-"+Math.random().toString(36).slice(2,8);
+    return `<div class="block"><div class="block-row"><div class="bullet"><div class="b"></div></div><div class="block-content"><div class="pulled">
+      <div class="head"><span class="src-chip chip-${p.source}"><span class="sd"></span>${TYPE_LABEL[p.source]}</span>
+        <span class="who">${p.who}</span><span class="when">${p.channel} &middot; ${p.when}</span>
+        <a class="open" href="#" onclick="return false">${p.openLabel}<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M9 7h8v8"/></svg></a></div>
+      <div class="body">${renderInline(p.body)}</div>
+      <span class="raw-toggle" onclick="toggleRaw('${rawId}')">view original</span>
+      <div class="raw" id="${rawId}"><pre>${p.raw}</pre></div>
+    </div></div></div></div>`;
+  }
+  let c=renderInline(b.t||"");
+  const kids=(b.kids||[]).map(renderBlock).join(""); const hk=(b.kids||[]).length?"has-children":"";
+  return `<div class="block ${hk}"><div class="block-row"><div class="bullet"><div class="b"></div></div><div class="block-content">${c}</div></div>${kids?`<div class="children">${kids}</div>`:""}</div>`;
+}
+function genericBody(n){
+  const nbrs = NEIGH[n.id].slice(0,3).map(id=>`[[${id}]]`).join(", ");
+  return {sub: TYPE_LABEL[n.type].charAt(0)+TYPE_LABEL[n.type].slice(1).toLowerCase()+" in your notebook.", blocks:[
+    {t:`Notes on ${n.label}.`, kids:[
+      nbrs?{t:`Connects to ${nbrs}.`}:{t:"No connections yet."},
+    ]},
+  ]};
+}
+
+function renderPage(id){
+  const n=byId[id];
+  const body = BODIES[id] || (n?genericBody(n):null);
+  const host=document.getElementById("pageBody");
+  if(!n){ host.innerHTML=`<div class="page-eyebrow">PAGE</div><h1 class="page-title">${id}</h1><div class="page-sub">No page here yet.</div>`; document.getElementById("refsBody").innerHTML=""; return; }
+  host.innerHTML = `<div class="page-eyebrow">${TYPE_LABEL[n.type]}</div>
+    <h1 class="page-title">${n.label}</h1>
+    <div class="page-sub">${body.sub} &middot; ${DEG[id]} linked references</div>
+    <div class="outline">${body.blocks.map(renderBlock).join("")}</div>`;
+  document.getElementById("refsBody").innerHTML = renderRefs(id);
+}
+
+function renderRefs(id){
+  const nbrs = NEIGH[id];
+  if(!nbrs.length) return `<div class="refs-head"><h3>Linked references</h3><span class="n">0</span></div><div class="unlinked-note">Nothing links here yet.</div>`;
+  const groups = nbrs.map(nid=>{
+    const n=byId[nid];
+    const chip = (n.type==="slack"||n.type==="docs") ? `<span class="src-chip chip-${n.type}"><span class="sd"></span>${TYPE_LABEL[n.type]}</span>` : "";
+    const ctx = EDGECTX[nid+"|"+id];
+    const ctxHtml = ctx ? renderInline(ctx) : `Mentions <b>${byId[id].label}</b>.`;
+    return `<div class="ref-group"><div class="from">${chip}<span class="wl" onclick="go('${nid}')">${n.label}</span></div>
+      <div class="ref-ctx" onclick="go('${nid}')">${ctxHtml}</div></div>`;
+  }).join("");
+  return `<div class="refs-head"><h3>Linked references</h3><span class="n">${nbrs.length}</span></div>${groups}`;
+}
+
+// sidebar
+function renderSide(){
+  const pages = NODES.filter(n=>n.type!=="slack"&&n.type!=="docs")
+    .slice().sort((a,b)=>DEG[b.id]-DEG[a.id]).slice(0,10);
+  document.getElementById("sidePages").innerHTML = pages.map(n=>
+    `<div class="nrow" data-id="${n.id}" data-label="${n.label.toLowerCase()}" onclick="go('${n.id}')">
+      <span class="dot" style="background:${COLORS[n.type]}"></span><span>${n.label}</span><span class="count">${DEG[n.id]}</span></div>`).join("");
+  document.getElementById("sideSources").innerHTML = NODES.filter(n=>n.type==="slack"||n.type==="docs").map(n=>
+    `<div class="nrow" data-id="${n.id}" data-label="${n.label.toLowerCase()}" onclick="go('${n.id}')">
+      <span class="dot" style="background:${COLORS[n.type]}"></span><span>${n.type==='slack'?'Slack ':'Docs '}${n.label}</span><span class="count">${DEG[n.id]}</span></div>`).join("");
+}
+function filterSide(q){ q=(q||"").toLowerCase();
+  document.querySelectorAll(".nrow").forEach(r=>{ r.style.display = r.dataset.label.includes(q)?"":"none"; }); }
+
+// view / nav
+let current="networked-thought", view="page", laidOut=false;
+function go(id){ current=id; if(view==="graph") setView("page"); renderPage(id);
+  document.getElementById("crumb").innerHTML=`<span>Notebook</span> <span>/</span> <b>${byId[id]?byId[id].label:id}</b>`;
+  document.querySelectorAll(".nrow").forEach(n=>n.classList.toggle("active", n.dataset.id===id));
+  document.getElementById("pageView").scrollTop=0; }
+function toggleRaw(id){ document.getElementById(id).classList.toggle("show"); }
+function setView(v){ view=v;
+  document.getElementById("tab-page").classList.toggle("active",v==="page");
+  document.getElementById("tab-graph").classList.toggle("active",v==="graph");
+  document.getElementById("pageView").classList.toggle("hidden",v!=="page");
+  document.getElementById("graphView").classList.toggle("hidden",v!=="graph");
+  if(v==="graph") drawGraph(); }
+
+// ---- force-directed layout ----
+function layoutGraph(){
+  const W=1000,H=680;
+  NODES.forEach((n,i)=>{ const a=i/NODES.length*Math.PI*2; n.x=W/2+Math.cos(a)*(200+((i*37)%120)); n.y=H/2+Math.sin(a)*(160+((i*53)%110)); n.vx=0; n.vy=0; });
+  for(let it=0; it<500; it++){
+    for(let i=0;i<NODES.length;i++) for(let j=i+1;j<NODES.length;j++){
+      const a=NODES[i],b=NODES[j]; let dx=a.x-b.x,dy=a.y-b.y; let d2=dx*dx+dy*dy+0.01; let d=Math.sqrt(d2);
+      const rep=2600/d2; a.vx+=dx/d*rep; a.vy+=dy/d*rep; b.vx-=dx/d*rep; b.vy-=dy/d*rep;
+    }
+    EDGES.forEach(([s,t])=>{ const a=byId[s],b=byId[t]; let dx=b.x-a.x,dy=b.y-a.y; let d=Math.sqrt(dx*dx+dy*dy)+0.01;
+      const k=(d-96)*0.02; a.vx+=dx/d*k; a.vy+=dy/d*k; b.vx-=dx/d*k; b.vy-=dy/d*k; });
+    NODES.forEach(n=>{ n.vx+=(W/2-n.x)*0.003; n.vy+=(H/2-n.y)*0.003; n.x+=Math.max(-12,Math.min(12,n.vx)); n.y+=Math.max(-12,Math.min(12,n.vy)); n.vx*=0.82; n.vy*=0.82; });
+  }
+  laidOut=true;
+}
+function drawGraph(){
+  if(!laidOut) layoutGraph();
+  const svg=document.getElementById("graphSvg");
+  const xs=NODES.map(n=>n.x), ys=NODES.map(n=>n.y);
+  const pad=60, minX=Math.min(...xs)-pad, minY=Math.min(...ys)-pad, w=Math.max(...xs)-minX+pad, h=Math.max(...ys)-minY+pad;
+  svg.setAttribute("viewBox", `${minX} ${minY} ${w} ${h}`);
+  const edges=EDGES.map(([a,b],i)=>`<line class="g-edge" data-a="${a}" data-b="${b}" x1="${byId[a].x}" y1="${byId[a].y}" x2="${byId[b].x}" y2="${byId[b].y}"/>`).join("");
+  const nodes=NODES.map(n=>{ const r=6+Math.min(14,DEG[n.id]*1.6);
+    return `<g class="g-node" data-id="${n.id}" onmouseenter="hotNode('${n.id}')" onmouseleave="coolNode()" onclick="go('${n.id}')">
+      <circle cx="${n.x}" cy="${n.y}" r="${r}" fill="${COLORS[n.type]}" fill-opacity="0.9"/>
+      <text x="${n.x}" y="${n.y + r + 12}" text-anchor="middle">${n.label}</text></g>`; }).join("");
+  svg.innerHTML=edges+nodes;
+}
+function hotNode(id){
+  const wrap=document.getElementById("graphWrap"); wrap.classList.add("dim");
+  const hot=new Set([id]); NEIGH[id].forEach(x=>hot.add(x));
+  document.querySelectorAll(".g-node").forEach(g=>g.classList.toggle("hot", hot.has(g.dataset.id)));
+  document.querySelectorAll(".g-edge").forEach(e=>e.classList.toggle("hot", e.dataset.a===id||e.dataset.b===id));
+}
+function coolNode(){ const wrap=document.getElementById("graphWrap"); wrap.classList.remove("dim");
+  document.querySelectorAll(".g-node.hot,.g-edge.hot").forEach(el=>el.classList.remove("hot")); }
+
+// init
+renderSide();
+go("networked-thought");
+</script>
+</body>
+</html>
